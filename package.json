@@ -90,5 +90,8 @@
     "uuid": "^10.0.0",
     "ws": "^8.19.0",
     "zlib-sync": "^0.1.10"
+  },
+  "resolutions": {
+    "**/extract-zip/yauzl": "^3.3.1"
   }
 }
