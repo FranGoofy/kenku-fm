@@ -1,5 +1,67 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
+# Kenku FM (FranGoofy edition)
+
+A fork of [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm) v1.5.5 for running tabletop music in Discord, with a few extras:
+
+- **Folder-synced playlists.** Point Kenku at your music folder once. Every subfolder becomes a playlist (folders with "soundboard" in the name become soundboards), and adding, deleting or renaming files and folders updates Kenku automatically.
+- **Open in File Explorer.** Each playlist and soundboard has a folder button that opens its folder.
+- **Ad blocker in the built-in browser.** Blocks ads and trackers using uBlock Origin and AdGuard filter lists, plus YouTube-specific ad handling. Lists refresh every few days. Toggle it with the shield in the URL bar or in Settings.
+- **Smoother audio.** Kenku raises the priority of its audio processes, so music no longer slows down or skips when your PC is busy.
+- **No surprise updates.** Auto-update is turned off, so the official app won't replace this version.
+
+## Download
+
+Get the latest build from the [Releases page](https://github.com/FranGoofy/kenku-fm/releases) (Windows, 64-bit):
+
+| File | Use it if |
+|---|---|
+| `Kenku-FM-…-Setup-win-x64.exe` | You want a normal install with a Start menu shortcut |
+| `Kenku-FM-…-portable-win-x64.zip` | You want to try it without installing. Extract it anywhere and run `Kenku FM\kenku-fm.exe` |
+
+### Installing
+
+1. If you have the official Kenku FM installed, uninstall it first (Settings → Apps), so the two don't share a Start menu shortcut. **Your playlists, soundboards and settings are kept:** both versions use the same data folder.
+2. Run the Setup file. Windows will probably show **"Windows protected your PC"** because the build isn't code-signed: click **More info → Run anyway**.
+3. Kenku opens when it's done. Connect your Discord bot in Settings as usual ([how to get a token](https://kenku.fm/docs/getting-a-discord-token)).
+
+### Syncing your music folder
+
+1. Open the player and go to **Playlists**.
+2. Click the music-note icon next to the **+** button, then **Choose Folder…** and pick the folder that holds your music folders.
+3. That's it. Playlists you already made from those folders are linked to them, keeping their names, backgrounds and track order. New files appear at the end of their playlist.
+
+## Known limitations
+
+- **Spotify and other DRM-protected sites likely won't play.** Official builds are signed for Widevine by castlabs; this build isn't. YouTube, local files and most other sites work.
+- **Windows only** for the prebuilt downloads. It should build on macOS and Linux from source, but that isn't tested.
+- **No automatic updates.** Download a new release to update.
+- Moving or renaming a single file shows up as a new track at the end of its playlist (any custom title on the old track is lost). Renaming a whole folder keeps the playlist intact.
+
+## Building from source
+
+Requires [Node.js](https://nodejs.org/) 20 or newer and Yarn 1 (`npx yarn@1.22.22` works without installing it).
+
+```
+npx yarn@1.22.22 install
+npx yarn@1.22.22 start     # run in development mode
+npx yarn@1.22.22 make      # build the installer and zip into out/make
+```
+
+This fork pins `yauzl` to 3.x so Electron installs correctly on Node 24.16+ and 26.1+ ([electron/electron#51619](https://github.com/electron/electron/issues/51619)).
+
+## Credits
+
+- [Owlbear Rodeo](https://github.com/owlbear-rodeo/kenku-fm) for Kenku FM.
+- [Goukihh](https://github.com/Goukihh/kenku-fm-Adblock) for the original ad blocker and YouTube ad handling.
+- Ad blocking uses [@ghostery/adblocker](https://github.com/ghostery/adblocker) with filter lists from [uBlock Origin](https://github.com/uBlockOrigin/uAssets) and [AdGuard](https://github.com/AdguardTeam/AdguardFilters).
+
+Like Kenku FM, this fork is licensed under the GNU General Public License v3.0, and its full source is in this repository.
+
+---
+
+*The original Kenku FM README follows.*
+
 # Kenku FM
 
 Kenku FM is a desktop application for Windows, MacOS and Linux designed to be the easiest way to share music in a Discord voice call.
