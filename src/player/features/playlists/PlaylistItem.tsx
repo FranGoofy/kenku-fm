@@ -9,6 +9,7 @@ import IconButton from "@mui/material/IconButton";
 import Box from "@mui/material/Box";
 
 import { backgrounds, isBackground } from "../../backgrounds";
+import { toPlayableURL } from "../../common/localFile";
 
 import { Playlist, Track } from "./playlistsSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -41,7 +42,7 @@ export function PlaylistItem({
 
   const image = isBackground(playlist.background)
     ? backgrounds[playlist.background]
-    : playlist.background;
+    : toPlayableURL(playlist.background);
 
   function handlePlay() {
     if (queue?.playlistId === playlist.id) {

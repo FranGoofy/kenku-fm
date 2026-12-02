@@ -1,5 +1,6 @@
 import { Howl } from "howler";
 import { TypedEmitter } from "tiny-typed-emitter";
+import { toPlayableURL } from "../../common/localFile";
 
 export interface SoundEvents {
   error: () => void;
@@ -37,6 +38,7 @@ export class Sound extends TypedEmitter<SoundEvents> {
           this.options.fadeIn !== 0 && this.options.fadeOut !== 0;
         const howl = new Howl({
           ...this.options,
+          src: toPlayableURL(this.options.src),
           loop: crossFade ? false : this.options.loop,
           volume: crossFade ? 0 : this.options.volume,
           autoplay: true,

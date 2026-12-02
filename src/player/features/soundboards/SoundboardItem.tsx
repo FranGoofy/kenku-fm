@@ -8,6 +8,7 @@ import IconButton from "@mui/material/IconButton";
 import Box from "@mui/material/Box";
 
 import { backgrounds, isBackground } from "../../backgrounds";
+import { toPlayableURL } from "../../common/localFile";
 
 import { Sound, Soundboard } from "./soundboardsSlice";
 import { useSelector } from "react-redux";
@@ -27,7 +28,7 @@ export function SoundboardItem({
   const soundboards = useSelector((state: RootState) => state.soundboards);
   const image = isBackground(soundboard.background)
     ? backgrounds[soundboard.background]
-    : soundboard.background;
+    : toPlayableURL(soundboard.background);
 
   function handleShuffle() {
     let sounds = [...soundboard.sounds];

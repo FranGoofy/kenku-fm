@@ -22,6 +22,7 @@ import { SoundboardSounds } from "./SoundboardSounds";
 import { addSounds, removeSoundboard, Sound } from "./soundboardsSlice";
 
 import { backgrounds, isBackground } from "../../backgrounds";
+import { toPlayableURL } from "../../common/localFile";
 import { useFolderDrop } from "../../common/useFolderDrop";
 
 type SoundboardProps = {
@@ -42,7 +43,7 @@ export function Soundboard({ onPlay, onStop }: SoundboardProps) {
 
   const image = isBackground(soundboard.background)
     ? backgrounds[soundboard.background]
-    : soundboard.background;
+    : toPlayableURL(soundboard.background);
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const menuOpen = Boolean(anchorEl);

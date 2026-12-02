@@ -17,6 +17,7 @@ import Typography from "@mui/material/Typography";
 
 import { RootState } from "../../app/store";
 import { backgrounds, isBackground } from "../../backgrounds";
+import { toPlayableURL } from "../../common/localFile";
 import { useFolderDrop } from "../../common/useFolderDrop";
 import { addTracksToQueueIfNeeded, startQueue } from "./playlistPlaybackSlice";
 import { PlaylistSettings } from "./PlaylistSettings";
@@ -42,7 +43,7 @@ export function Playlist({ onPlay }: PlaylistProps) {
 
   const image = isBackground(playlist.background)
     ? backgrounds[playlist.background]
-    : playlist.background;
+    : toPlayableURL(playlist.background);
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const menuOpen = Boolean(anchorEl);

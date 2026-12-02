@@ -11,6 +11,7 @@ import {
   stopTrack,
 } from "./playlistPlaybackSlice";
 import { Track } from "./playlistsSlice";
+import { toPlayableURL } from "../../common/localFile";
 
 export function usePlaylistPlayback(onError: (message: string) => void) {
   const trackRef = useRef<Howl | null>(null);
@@ -49,7 +50,7 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
 
       try {
         const howl = new Howl({
-          src: track.url,
+          src: toPlayableURL(track.url),
           html5: true,
           mute: muted,
           volume: 0,

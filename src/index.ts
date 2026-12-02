@@ -14,9 +14,22 @@ import { getMalformedUserAgent, getUserAgent } from "./main/userAgent";
 import { SessionManager } from "./main/managers/SessionManager";
 import { runAutoUpdate } from "./autoUpdate";
 import { getSavedBounds, saveWindowBounds } from "./bounds";
+import {
+  handleLocalFileScheme,
+  registerLocalFileScheme,
+} from "./main/localFileProtocol";
 
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string;
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
+declare const PLAYER_WINDOW_WEBPACK_ENTRY: string;
+
+// In development the player is served over http:// by the webpack dev server,
+// which can't load file:// tracks. Serve them through a custom scheme instead.
+// Packaged builds load the player from file:// and play local files directly.
+const useLocalFileScheme = !app.isPackaged;
+if (useLocalFileScheme) {
+  registerLocalFileScheme();
+}
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 let window: BrowserWindow | null = null;
@@ -110,6 +123,10 @@ if (!hasSingleInstanceLock) {
   // initialization and is ready to create browser windows.
   // Some APIs can only be used after this event occurs.
   app.whenReady().then(async () => {
+    if (useLocalFileScheme) {
+      handleLocalFileScheme([new URL(PLAYER_WINDOW_WEBPACK_ENTRY).origin]);
+    }
+
     let hasWidevineError = false;
 
     try {
