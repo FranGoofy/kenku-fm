@@ -6,6 +6,7 @@ A fork of [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm) v1.5.5 for runni
 
 - **Folder-synced playlists.** Point Kenku at your music folder once. Every subfolder becomes a playlist (folders with "soundboard" in the name become soundboards), and adding, deleting or renaming files and folders updates Kenku automatically.
 - **Open in File Explorer.** Each playlist and soundboard has a folder button that opens its folder.
+- **Music search.** A search box on the player's home screen (Ctrl+F) finds tracks, sounds, playlists and soundboards by name. Press Enter or ▶ to play a result, or click it to jump to it in its playlist.
 - **Ad blocker in the built-in browser.** Blocks ads and trackers using uBlock Origin and AdGuard filter lists, plus YouTube-specific ad handling. Lists refresh every few days. Toggle it with the shield in the URL bar or in Settings.
 - **Smoother audio.** Kenku raises the priority of its audio processes, so music no longer slows down or skips when your PC is busy.
 - **No surprise updates.** Auto-update is turned off, so the official app won't replace this version.
@@ -24,6 +25,8 @@ Get the latest build from the [Releases page](https://github.com/FranGoofy/kenku
 1. If you have the official Kenku FM installed, uninstall it first (Settings → Apps), so the two don't share a Start menu shortcut. **Your playlists, soundboards and settings are kept:** both versions use the same data folder.
 2. Run the Setup file. Windows will probably show **"Windows protected your PC"** because the build isn't code-signed: click **More info → Run anyway**.
 3. Kenku opens when it's done. Connect your Discord bot in Settings as usual ([how to get a token](https://kenku.fm/docs/getting-a-discord-token)).
+
+**Upgrading** from an earlier release of this fork: close Kenku and run the new Setup file. It updates in place and keeps your data. With the portable zip, extract the new version over the old folder (or to a new one).
 
 ### Syncing your music folder
 
