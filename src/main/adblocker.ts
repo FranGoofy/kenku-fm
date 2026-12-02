@@ -1,8 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
-import { app, BrowserWindow, session } from "electron";
+import { app, BrowserWindow, session, webContents } from "electron";
 import { ElectronBlocker } from "@ghostery/adblocker-electron";
-import fetch from "cross-fetch";
 
 const ADGUARD_AND_UBLOCK_LISTS = [
   // AdGuard Base + Tracking + Annoyances
@@ -21,6 +20,17 @@ let mainWin: BrowserWindow | null = null;
 let statsTimer: NodeJS.Timeout | null = null;
 let ytPreloadId: string | null = null;
 let ytPreloadPath: string | null = null;
+let refreshing = false;
+
+/** Rebuild the engine from the latest filter lists once the cache is this old */
+const REFRESH_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** Kenku's own pages (main window, player, local files) are never filtered */
+let isAppURL: (url: string) => boolean = () => false;
+
+export function setAdblockerAppURLFilter(filter: (url: string) => boolean): void {
+  isAppURL = filter;
+}
 
 const YT_PRELOAD_SCRIPT = `
 const { webFrame } = require("electron");
@@ -240,41 +250,131 @@ export function recordBlockedAd(amount = 1): void {
   broadcastStats();
 }
 
+function getCachePath(): string {
+  return path.join(app.getPath("userData"), "adblocker-adguard-v2.bin");
+}
+
+/** True when a request or page belongs to Kenku itself rather than a browser tab */
+function isFromApp(url: string, webContentsId?: number): boolean {
+  if (isAppURL(url)) {
+    return true;
+  }
+  if (webContentsId === undefined) {
+    return false;
+  }
+  const contents = webContents.fromId(webContentsId);
+  return Boolean(contents && !contents.isDestroyed() && isAppURL(contents.getURL()));
+}
+
+/** Wire stats events and make the blocker skip Kenku's own pages */
+function prepareBlocker(next: ElectronBlocker): ElectronBlocker {
+  next.on("request-blocked", () => recordBlockedAd(1));
+  next.on("request-redirected", () => recordBlockedAd(1));
+
+  const onBeforeRequest = next.onBeforeRequest;
+  next.onBeforeRequest = (details, callback) => {
+    if (isFromApp(details.url, details.webContentsId)) {
+      callback({});
+    } else {
+      onBeforeRequest(details, callback);
+    }
+  };
+
+  const onHeadersReceived = next.onHeadersReceived;
+  next.onHeadersReceived = (details, callback) => {
+    if (isFromApp(details.url, details.webContentsId)) {
+      callback({});
+    } else {
+      onHeadersReceived(details, callback);
+    }
+  };
+
+  const onInjectCosmeticFilters = next.onInjectCosmeticFilters;
+  next.onInjectCosmeticFilters = async (event, url, msg) => {
+    if (isAppURL(url) || isAppURL(event.sender.getURL())) {
+      return;
+    }
+    return onInjectCosmeticFilters(event, url, msg);
+  };
+
+  return next;
+}
+
+/** Fetch the latest lists and build a new engine, saving it to the cache */
+async function buildBlocker(): Promise<ElectronBlocker> {
+  let built: ElectronBlocker;
+  try {
+    built = await ElectronBlocker.fromLists(fetch, ADGUARD_AND_UBLOCK_LISTS, {
+      enableCompression: true,
+    });
+  } catch (error) {
+    console.warn("Failed to load AdGuard lists, falling back to prebuilt:", error);
+    built = await ElectronBlocker.fromPrebuiltFull(fetch);
+  }
+  await fs.writeFile(getCachePath(), built.serialize());
+  return prepareBlocker(built);
+}
+
+/** Replace the active engine, keeping blocking on if it was on */
+function swapBlocker(next: ElectronBlocker): void {
+  const defaultSession = session.defaultSession;
+  if (blocker && blocker.isBlockingEnabled(defaultSession)) {
+    blocker.disableBlockingInSession(defaultSession);
+  }
+  blocker = next;
+  if (desiredEnabled) {
+    blocker.enableBlockingInSession(defaultSession);
+  }
+}
+
 /**
- * Initialize the ElectronBlocker using AdGuard & uBlock filter lists,
- * cached on disk for fast startup. Falls back to prebuilt full lists if needed.
+ * Rebuild the engine from the latest filter lists in the background.
+ * On failure the current engine stays in use.
+ */
+export async function refreshAdblocker(): Promise<void> {
+  if (refreshing) {
+    return;
+  }
+  refreshing = true;
+  try {
+    swapBlocker(await buildBlocker());
+  } catch (error) {
+    console.warn("Failed to refresh adblock filter lists:", error);
+  } finally {
+    refreshing = false;
+  }
+}
+
+/**
+ * Initialize the ElectronBlocker using AdGuard & uBlock filter lists.
+ * The compiled engine is cached on disk for fast startup and rebuilt in the
+ * background once it is older than REFRESH_INTERVAL_MS, so lists stay current.
+ * Falls back to prebuilt full lists if the lists can't be fetched.
  */
 export async function initAdblocker(enabled = true): Promise<void> {
   desiredEnabled = enabled;
-  const cachePath = path.join(
-    app.getPath("userData"),
-    "adblocker-adguard-v2.bin",
-  );
-  const caching = {
-    path: cachePath,
-    read: fs.readFile,
-    write: fs.writeFile,
-  };
 
+  let cacheAge = Infinity;
   try {
-    blocker = await ElectronBlocker.fromLists(
-      fetch,
-      ADGUARD_AND_UBLOCK_LISTS,
-      { enableCompression: true },
-      caching,
-    );
-  } catch (error) {
-    console.warn("Failed to load AdGuard lists, falling back to prebuilt:", error);
+    const [buffer, stat] = await Promise.all([
+      fs.readFile(getCachePath()),
+      fs.stat(getCachePath()),
+    ]);
+    blocker = prepareBlocker(ElectronBlocker.deserialize(new Uint8Array(buffer)));
+    cacheAge = Date.now() - stat.mtimeMs;
+  } catch {
+    // No cache yet, or it was written by an incompatible engine version
+  }
+
+  if (!blocker) {
     try {
-      blocker = await ElectronBlocker.fromPrebuiltFull(fetch, caching);
-    } catch (fallbackError) {
-      console.error("Failed to initialize adblocker:", fallbackError);
+      blocker = await buildBlocker();
+      cacheAge = 0;
+    } catch (error) {
+      console.error("Failed to initialize adblocker:", error);
       return;
     }
   }
-
-  blocker.on("request-blocked", () => recordBlockedAd(1));
-  blocker.on("request-redirected", () => recordBlockedAd(1));
 
   try {
     ytPreloadPath = path.join(app.getPath("userData"), "yt-adblock-preload.js");
@@ -287,6 +387,10 @@ export async function initAdblocker(enabled = true): Promise<void> {
     enableAdblocker();
   } else {
     broadcastStats();
+  }
+
+  if (cacheAge > REFRESH_INTERVAL_MS) {
+    void refreshAdblocker();
   }
 }
 

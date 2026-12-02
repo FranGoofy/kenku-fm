@@ -15,9 +15,11 @@ import {
   getAdblockStats,
   initAdblocker,
   recordBlockedAd,
+  setAdblockerAppURLFilter,
   setAdblockerEnabled,
   setAdblockerWindow,
 } from "./main/adblocker";
+import { LOCAL_FILE_SCHEME } from "./localFileScheme";
 import { SessionManager } from "./main/managers/SessionManager";
 import { runAutoUpdate } from "./autoUpdate";
 import { getSavedBounds, saveWindowBounds } from "./bounds";
@@ -37,6 +39,33 @@ const useLocalFileScheme = !app.isPackaged;
 if (useLocalFileScheme) {
   registerLocalFileScheme();
 }
+
+// Host of the webpack dev server, or null when the app is loaded from file://
+const devServerHost = (() => {
+  const entry = new URL(MAIN_WINDOW_WEBPACK_ENTRY);
+  return entry.protocol === "file:" ? null : entry.host;
+})();
+
+/** True for Kenku's own pages and resources, which the ad blocker must skip */
+const isAppURL = (url: string): boolean => {
+  try {
+    const parsed = new URL(url);
+    if (
+      ["file:", "devtools:", "chrome-extension:", `${LOCAL_FILE_SCHEME}:`].includes(
+        parsed.protocol,
+      )
+    ) {
+      return true;
+    }
+    return (
+      devServerHost !== null &&
+      parsed.host === devServerHost &&
+      ["http:", "ws:"].includes(parsed.protocol)
+    );
+  } catch {
+    return false;
+  }
+};
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 let window: BrowserWindow | null = null;
@@ -149,6 +178,7 @@ if (!hasSingleInstanceLock) {
 
     spoofUserAgent();
     setAdblockerWindow(window);
+    setAdblockerAppURLFilter(isAppURL);
     void initAdblocker(true);
 
     if (hasWidevineError) {

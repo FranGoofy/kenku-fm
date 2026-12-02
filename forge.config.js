@@ -98,7 +98,6 @@ const config = {
           "@snazzah/davey",
           "zlib-sync",
           "@ghostery/adblocker-electron",
-          "cross-fetch",
         ],
         includeDeps: true,
       },

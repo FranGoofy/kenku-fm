@@ -17,6 +17,5 @@ module.exports = {
     "@snazzah/davey": "commonjs2 @snazzah/davey",
     "zlib-sync": "commonjs2 zlib-sync",
     "@ghostery/adblocker-electron": "commonjs2 @ghostery/adblocker-electron",
-    "cross-fetch": "commonjs2 cross-fetch",
   },
 };
