@@ -20,6 +20,7 @@ import {
   setAdblockerWindow,
 } from "./main/adblocker";
 import { LOCAL_FILE_SCHEME } from "./localFileScheme";
+import { startAudioPriorityBoost } from "./main/audioPriority";
 import { SessionManager } from "./main/managers/SessionManager";
 import { runAutoUpdate } from "./autoUpdate";
 import { getSavedBounds, saveWindowBounds } from "./bounds";
@@ -183,6 +184,9 @@ if (!hasSingleInstanceLock) {
     setAdblockerWindow(window);
     setAdblockerAppURLFilter(isAppURL);
     void initAdblocker(true);
+
+    // Keep audio smooth when other apps are busy
+    startAudioPriorityBoost();
 
     if (hasWidevineError) {
       window.once("ready-to-show", () => {
