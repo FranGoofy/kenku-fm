@@ -131,7 +131,10 @@ const createWindow = (): BrowserWindow => {
 
   saveWindowBounds(mainWindow);
 
-  if (app.isPackaged) {
+  // Auto-update is off in this custom build: the official update feed would
+  // replace it with the upstream release. Set this to true to re-enable it.
+  const autoUpdateEnabled = false;
+  if (app.isPackaged && autoUpdateEnabled) {
     runAutoUpdate(mainWindow);
   }
 
