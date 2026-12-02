@@ -171,6 +171,19 @@ export const playlistPlaybackSlice = createSlice({
         state.queue.current += action.payload.trackIds.length;
       }
     },
+    /** Add tracks to the end of the queue if this playlist is playing (library sync) */
+    appendTracksToQueueIfNeeded: (
+      state,
+      action: PayloadAction<{ playlistId: string; trackIds: string[] }>,
+    ) => {
+      if (state.queue && state.queue.playlistId === action.payload.playlistId) {
+        const start = state.queue.tracks.length;
+        state.queue.tracks.push(...action.payload.trackIds);
+        const newIndices = action.payload.trackIds.map((_, i) => start + i);
+        shuffleArray(newIndices);
+        state.queue.shuffled.push(...newIndices);
+      }
+    },
     playTrack: (
       state,
       action: PayloadAction<{ track: Track; duration: number }>,
@@ -232,6 +245,7 @@ export const {
   removeTrackFromQueue,
   addTrackToQueueIfNeeded,
   addTracksToQueueIfNeeded,
+  appendTracksToQueueIfNeeded,
   playTrack,
   stopTrack,
   playPause,

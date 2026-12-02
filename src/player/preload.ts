@@ -22,7 +22,8 @@ type Channel =
   | "PLAYER_REMOTE_SOUNDBOARD_GET_ALL_REQUEST"
   | "PLAYER_REMOTE_SOUNDBOARD_PLAY"
   | "PLAYER_REMOTE_SOUNDBOARD_STOP"
-  | "PLAYER_REMOTE_SOUNDBOARD_PLAYBACK_REQUEST";
+  | "PLAYER_REMOTE_SOUNDBOARD_PLAYBACK_REQUEST"
+  | "PLAYER_LIBRARY_SCAN";
 
 const validChannels: Channel[] = [
   "PLAYER_REMOTE_PLAYLIST_GET_ALL_REQUEST",
@@ -41,6 +42,7 @@ const validChannels: Channel[] = [
   "PLAYER_REMOTE_SOUNDBOARD_PLAY",
   "PLAYER_REMOTE_SOUNDBOARD_STOP",
   "PLAYER_REMOTE_SOUNDBOARD_PLAYBACK_REQUEST",
+  "PLAYER_LIBRARY_SCAN",
 ];
 
 const api = {
@@ -69,8 +71,24 @@ const api = {
   },
   getPathForFile: (file: File) => {
     return webUtils.getPathForFile(file);
-  } 
+  },
+  /** Show a folder picker; resolves to the chosen path or null */
+  libraryChooseFolder: (defaultPath?: string): Promise<string | null> => {
+    return ipcRenderer.invoke("PLAYER_LIBRARY_CHOOSE_FOLDER", defaultPath);
+  },
+  /** Watch a library folder (or stop with null); scans arrive on PLAYER_LIBRARY_SCAN */
+  libraryWatch: (root: string | null) => {
+    ipcRenderer.send("PLAYER_LIBRARY_WATCH", root);
+  },
+  libraryRescan: () => {
+    ipcRenderer.send("PLAYER_LIBRARY_RESCAN");
+  },
+  /** Open a folder in the system file manager; resolves to an error message or "" */
+  openFolder: (folder: string): Promise<string> => {
+    return ipcRenderer.invoke("PLAYER_OPEN_FOLDER", folder);
+  },
 };
+
 
 declare global {
   interface Window {

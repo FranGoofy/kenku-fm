@@ -24,6 +24,10 @@ import { addSounds, removeSoundboard, Sound } from "./soundboardsSlice";
 import { backgrounds, isBackground } from "../../backgrounds";
 import { toPlayableURL } from "../../common/localFile";
 import { useFolderDrop } from "../../common/useFolderDrop";
+import {
+  OpenFolderButton,
+  getContainerFolder,
+} from "../library/OpenFolderButton";
 
 type SoundboardProps = {
   onPlay: (sound: Sound) => void;
@@ -36,6 +40,11 @@ export function Soundboard({ onPlay, onStop }: SoundboardProps) {
   const { soundboardId } = useParams();
   const soundboard = useSelector(
     (state: RootState) => state.soundboards.soundboards.byId[soundboardId]
+  );
+  const allSounds = useSelector((state: RootState) => state.soundboards.sounds);
+  const folder = getContainerFolder(
+    soundboard.folder,
+    soundboard.sounds.map((id) => allSounds[id]?.url ?? "")
   );
 
   const [addOpen, setAddOpen] = useState(false);
@@ -137,6 +146,7 @@ export function Soundboard({ onPlay, onStop }: SoundboardProps) {
             {soundboard.title}
           </Typography>
           <Stack direction="row">
+            <OpenFolderButton folder={folder} />
             <Tooltip title="Add Sound">
               <IconButton onClick={() => setAddOpen(true)}>
                 <Add />

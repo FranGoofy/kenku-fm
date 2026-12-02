@@ -24,6 +24,10 @@ import { PlaylistSettings } from "./PlaylistSettings";
 import { addTracks, removePlaylist, Track } from "./playlistsSlice";
 import { PlaylistTracks } from "./PlaylistTracks";
 import { TrackAdd } from "./TrackAdd";
+import {
+  OpenFolderButton,
+  getContainerFolder,
+} from "../library/OpenFolderButton";
 
 type PlaylistProps = {
   onPlay: (track: Track) => void;
@@ -40,6 +44,10 @@ export function Playlist({ onPlay }: PlaylistProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const items = playlist.tracks.map((id) => playlists.tracks[id]);
+  const folder = getContainerFolder(
+    playlist.folder,
+    items.map((track) => track?.url ?? "")
+  );
 
   const image = isBackground(playlist.background)
     ? backgrounds[playlist.background]
@@ -144,6 +152,7 @@ export function Playlist({ onPlay }: PlaylistProps) {
             {playlist.title}
           </Typography>
           <Stack direction="row">
+            <OpenFolderButton folder={folder} />
             <Tooltip title="Add Track">
               <IconButton onClick={() => setAddOpen(true)}>
                 <Add />

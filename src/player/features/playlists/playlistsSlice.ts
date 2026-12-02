@@ -11,6 +11,8 @@ export interface Playlist {
   background: string;
   title: string;
   id: string;
+  /** Library folder this playlist is synced with, if any */
+  folder?: string;
 }
 
 export interface PlaylistsState {
@@ -75,6 +77,19 @@ export const playlistsSlice = createSlice({
         state.tracks[track.id] = track;
       }
     },
+    /** Add tracks to the end of a playlist (used by library sync) */
+    appendTracks: (
+      state,
+      action: PayloadAction<{ tracks: Track[]; playlistId: string }>
+    ) => {
+      const { tracks, playlistId } = action.payload;
+      state.playlists.byId[playlistId].tracks.push(
+        ...tracks.map((track) => track.id)
+      );
+      for (let track of tracks) {
+        state.tracks[track.id] = track;
+      }
+    },
     removeTrack: (
       state,
       action: PayloadAction<{ trackId: string; playlistId: string }>
@@ -127,6 +142,7 @@ export const {
   movePlaylist,
   addTrack,
   addTracks,
+  appendTracks,
   removeTrack,
   editTrack,
   moveTrack,

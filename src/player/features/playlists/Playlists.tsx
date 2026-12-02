@@ -36,6 +36,7 @@ import { useFolderDrop } from "../../common/useFolderDrop";
 import { getRandomBackground } from "../../backgrounds";
 import { useHideScrollbar } from "../../../renderer/common/useHideScrollbar";
 import { useNavigate } from "react-router-dom";
+import { LibraryButton } from "../library/LibraryButton";
 
 const WallPaper = styled("div")({
   position: "absolute",
@@ -133,11 +134,14 @@ export function Playlists({ onPlay }: PlaylistsProps) {
           <Typography variant="h3" noWrap>
             Playlists
           </Typography>
-          <Tooltip title="Add Playlist">
-            <IconButton onClick={() => setAddOpen(true)}>
-              <AddRounded />
-            </IconButton>
-          </Tooltip>
+          <Stack direction="row">
+            <LibraryButton />
+            <Tooltip title="Add Playlist">
+              <IconButton onClick={() => setAddOpen(true)}>
+                <AddRounded />
+              </IconButton>
+            </Tooltip>
+          </Stack>
         </Stack>
         <Grid
           container

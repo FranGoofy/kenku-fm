@@ -27,6 +27,7 @@ import {
 import { SortableContext, rectSortingStrategy } from "@dnd-kit/sortable";
 
 import { useNavigate } from "react-router-dom";
+import { LibraryButton } from "../library/LibraryButton";
 import { useHideScrollbar } from "../../../renderer/common/useHideScrollbar";
 import { RootState } from "../../app/store";
 import { getRandomBackground } from "../../backgrounds";
@@ -148,11 +149,14 @@ export function Soundboards({ onPlay }: SoundboardProps) {
           <Typography variant="h3" noWrap>
             Soundboards
           </Typography>
-          <Tooltip title="Add Soundboard">
-            <IconButton onClick={() => setAddOpen(true)}>
-              <AddRounded />
-            </IconButton>
-          </Tooltip>
+          <Stack direction="row">
+            <LibraryButton />
+            <Tooltip title="Add Soundboard">
+              <IconButton onClick={() => setAddOpen(true)}>
+                <AddRounded />
+              </IconButton>
+            </Tooltip>
+          </Stack>
         </Stack>
         <Grid
           container

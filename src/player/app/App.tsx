@@ -21,6 +21,7 @@ import { Soundboard } from "../features/soundboards/Soundboard";
 import { useSoundboardPlayback } from "../features/soundboards/useSoundboardPlayback";
 import { SoundboardRemote } from "../features/soundboards/SoundboardRemote";
 import { SoundboardPlaybackSync } from "../features/soundboards/SoundboardPlaybackSync";
+import { LibrarySync } from "../features/library/LibrarySync";
 
 const WallPaper = styled("div")({
   position: "fixed",
@@ -97,6 +98,7 @@ export function App() {
       />
       <SoundboardRemote onPlay={soundboard.play} onStop={soundboard.stop} />
       <SoundboardPlaybackSync onSync={soundboard.sync} />
+      <LibrarySync />
       <Snackbar
         open={Boolean(errorMessage)}
         autoHideDuration={4000}

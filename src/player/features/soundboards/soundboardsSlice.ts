@@ -15,6 +15,8 @@ export interface Soundboard {
   background: string;
   title: string;
   id: string;
+  /** Library folder this soundboard is synced with, if any */
+  folder?: string;
 }
 
 export interface SoundboardsState {
@@ -79,6 +81,19 @@ export const soundboardsSlice = createSlice({
         state.sounds[sound.id] = sound;
       }
     },
+    /** Add sounds to the end of a soundboard (used by library sync) */
+    appendSounds: (
+      state,
+      action: PayloadAction<{ sounds: Sound[]; soundboardId: string }>
+    ) => {
+      const { sounds, soundboardId } = action.payload;
+      state.soundboards.byId[soundboardId].sounds.push(
+        ...sounds.map((sound) => sound.id)
+      );
+      for (let sound of sounds) {
+        state.sounds[sound.id] = sound;
+      }
+    },
     removeSound: (
       state,
       action: PayloadAction<{ soundId: string; soundboardId: string }>
@@ -131,6 +146,7 @@ export const {
   moveSoundboard,
   addSound,
   addSounds,
+  appendSounds,
   removeSound,
   editSound,
   moveSound,
