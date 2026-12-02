@@ -27,6 +27,7 @@ import { Track } from "../playlists/playlistsSlice";
 import { SoundboardAdd } from "../soundboards/SoundboardAdd";
 import { SoundboardItem } from "../soundboards/SoundboardItem";
 import { Sound } from "../soundboards/soundboardsSlice";
+import { LibrarySearch } from "../search/LibrarySearch";
 
 const PlaylistsLink = React.forwardRef<
   HTMLAnchorElement,
@@ -60,6 +61,8 @@ export function Home({ onPlayTrack, onPlaySound }: HomeProps) {
 
   const [playlistAddOpen, setPlaylistAddOpen] = useState(false);
   const [soundboardAddOpen, setSoundboardAddOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const searching = query.trim().length > 0;
 
   return (
     <Container
@@ -71,78 +74,96 @@ export function Home({ onPlayTrack, onPlaySound }: HomeProps) {
         mb: "248px",
       }}
     >
-      <Card>
-        <CardContent>
-          <Stack
-            gap={1}
-            justifyContent="space-between"
-            alignItems="center"
-            direction="row"
-          >
-            <Typography variant="h5" component="div">
-              Playlists
-            </Typography>
-            <Tooltip title="Add Playlist">
-              <IconButton onClick={() => setPlaylistAddOpen(true)}>
-                <AddIcon />
-              </IconButton>
-            </Tooltip>
-            <Box sx={{ flexGrow: 1 }} />
-            <Link color="inherit" underline="hover" component={PlaylistsLink}>
-              See All
-            </Link>
-          </Stack>
-        </CardContent>
-        <CardContent>
-          <Grid container spacing={2}>
-            {playlistItems.map((playlist) => (
-              <Grid xs={6} sm={4} md={3} item key={playlist.id}>
-                <PlaylistItem
-                  playlist={playlist}
-                  onSelect={(id) => navigate(`/playlists/${id}`)}
-                  onPlay={onPlayTrack}
-                />
+      <LibrarySearch
+        query={query}
+        onQueryChange={setQuery}
+        onPlayTrack={onPlayTrack}
+        onPlaySound={onPlaySound}
+      />
+      {!searching && (
+        <>
+          <Card>
+            <CardContent>
+              <Stack
+                gap={1}
+                justifyContent="space-between"
+                alignItems="center"
+                direction="row"
+              >
+                <Typography variant="h5" component="div">
+                  Playlists
+                </Typography>
+                <Tooltip title="Add Playlist">
+                  <IconButton onClick={() => setPlaylistAddOpen(true)}>
+                    <AddIcon />
+                  </IconButton>
+                </Tooltip>
+                <Box sx={{ flexGrow: 1 }} />
+                <Link
+                  color="inherit"
+                  underline="hover"
+                  component={PlaylistsLink}
+                >
+                  See All
+                </Link>
+              </Stack>
+            </CardContent>
+            <CardContent>
+              <Grid container spacing={2}>
+                {playlistItems.map((playlist) => (
+                  <Grid xs={6} sm={4} md={3} item key={playlist.id}>
+                    <PlaylistItem
+                      playlist={playlist}
+                      onSelect={(id) => navigate(`/playlists/${id}`)}
+                      onPlay={onPlayTrack}
+                    />
+                  </Grid>
+                ))}
               </Grid>
-            ))}
-          </Grid>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardContent>
-          <Stack
-            gap={1}
-            justifyContent="space-between"
-            alignItems="center"
-            direction="row"
-          >
-            <Typography variant="h5" component="div">
-              Soundboards
-            </Typography>
-            <Tooltip title="Add Soundboard">
-              <IconButton onClick={() => setSoundboardAddOpen(true)}>
-                <AddIcon />
-              </IconButton>
-            </Tooltip>
-            <Box sx={{ flexGrow: 1 }} />
-            <Link color="inherit" underline="hover" component={SoundboardsLink}>
-              See All
-            </Link>
-          </Stack>
-        </CardContent>
-        <CardContent>
-          <Grid container spacing={2}>
-            {soundboardItems.map((soundboard) => (
-              <Grid xs={6} sm={4} md={3} item key={soundboard.id}>
-                <SoundboardItem
-                  soundboard={soundboard}
-                  onSelect={(id) => navigate(`/soundboards/${id}`)}
-                  onPlay={onPlaySound}
-                />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent>
+              <Stack
+                gap={1}
+                justifyContent="space-between"
+                alignItems="center"
+                direction="row"
+              >
+                <Typography variant="h5" component="div">
+                  Soundboards
+                </Typography>
+                <Tooltip title="Add Soundboard">
+                  <IconButton onClick={() => setSoundboardAddOpen(true)}>
+                    <AddIcon />
+                  </IconButton>
+                </Tooltip>
+                <Box sx={{ flexGrow: 1 }} />
+                <Link
+                  color="inherit"
+                  underline="hover"
+                  component={SoundboardsLink}
+                >
+                  See All
+                </Link>
+              </Stack>
+            </CardContent>
+            <CardContent>
+              <Grid container spacing={2}>
+                {soundboardItems.map((soundboard) => (
+                  <Grid xs={6} sm={4} md={3} item key={soundboard.id}>
+                    <SoundboardItem
+                      soundboard={soundboard}
+                      onSelect={(id) => navigate(`/soundboards/${id}`)}
+                      onPlay={onPlaySound}
+                    />
+                  </Grid>
+                ))}
               </Grid>
-            ))}
-          </Grid>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        </>
+      )}
       <PlaylistAdd
         open={playlistAddOpen}
         onClose={() => setPlaylistAddOpen(false)}

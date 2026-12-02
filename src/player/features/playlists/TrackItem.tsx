@@ -81,7 +81,7 @@ export function TrackItem({ track, playlist, onPlay }: TrackItemProps) {
   }
 
   return (
-    <ListItem key={track.id} disablePadding>
+    <ListItem key={track.id} disablePadding data-track-id={track.id}>
       <Paper
         sx={{
           minWidth: 0,

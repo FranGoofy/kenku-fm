@@ -28,6 +28,7 @@ import {
   OpenFolderButton,
   getContainerFolder,
 } from "../library/OpenFolderButton";
+import { useHighlightFromSearch } from "../search/useHighlightFromSearch";
 
 type SoundboardProps = {
   onPlay: (sound: Sound) => void;
@@ -37,6 +38,7 @@ type SoundboardProps = {
 export function Soundboard({ onPlay, onStop }: SoundboardProps) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  useHighlightFromSearch("data-sound-id");
   const { soundboardId } = useParams();
   const soundboard = useSelector(
     (state: RootState) => state.soundboards.soundboards.byId[soundboardId]

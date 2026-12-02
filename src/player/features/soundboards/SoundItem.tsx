@@ -142,6 +142,7 @@ export function SoundItem({ id, soundboard, onPlay, onStop }: SoundItemProps) {
   return (
     <>
       <Card
+        data-sound-id={sound.id}
         sx={{
           display: "flex",
           flexDirection: "column",

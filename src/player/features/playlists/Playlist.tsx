@@ -28,6 +28,7 @@ import {
   OpenFolderButton,
   getContainerFolder,
 } from "../library/OpenFolderButton";
+import { useHighlightFromSearch } from "../search/useHighlightFromSearch";
 
 type PlaylistProps = {
   onPlay: (track: Track) => void;
@@ -36,6 +37,7 @@ type PlaylistProps = {
 export function Playlist({ onPlay }: PlaylistProps) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  useHighlightFromSearch("data-track-id");
   const playlists = useSelector((state: RootState) => state.playlists);
   const { playlistId } = useParams();
   const playlist = playlists.playlists.byId[playlistId];
